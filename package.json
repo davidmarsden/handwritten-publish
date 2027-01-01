@@ -26,9 +26,9 @@
     "abcjs": "6.7.2",
     "jszip": "3.10.2",
     "pdfjs-dist": "6.5.438",
-    "@ffmpeg/ffmpeg": "0.12.15",
-    "@ffmpeg/core": "0.12.10",
-    "@ffmpeg/util": "0.12.2"
+    "@ffmpeg/ffmpeg": "0.13.0",
+    "@ffmpeg/core": "0.13.0",
+    "@ffmpeg/util": "0.13.0"
   },
   "devDependencies": {
     "@types/react": "19.3.4",
