@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "sync:publishing-core": "node scripts/sync-publishing-core.mjs",
     "predev": "npm run sync:publishing-core",
@@ -13,23 +16,23 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@netlify/blobs": "latest",
-    "@netlify/database": "latest",
-    "@vitejs/plugin-react": "latest",
-    "vite": "latest",
-    "typescript": "latest",
-    "react": "latest",
-    "react-dom": "latest",
-    "abcjs": "latest",
-    "jszip": "latest",
-    "pdfjs-dist": "latest",
+    "@netlify/blobs": "11.1.15",
+    "@netlify/database": "2.0.6",
+    "@vitejs/plugin-react": "6.3.1",
+    "vite": "8.4.4",
+    "typescript": "7.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "abcjs": "6.7.2",
+    "jszip": "3.10.2",
+    "pdfjs-dist": "6.5.438",
     "@ffmpeg/ffmpeg": "0.12.15",
     "@ffmpeg/core": "0.12.10",
     "@ffmpeg/util": "0.12.2"
   },
   "devDependencies": {
-    "@types/react": "latest",
-    "@types/react-dom": "latest",
-    "vitest": "latest"
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "vitest": "5.1.2"
   }
 }

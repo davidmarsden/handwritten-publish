@@ -5,10 +5,49 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+
 describe('Micro.blog streamed media edge proxy', () => {
+  it('sanitizes upstream nginx HTML 502 errors and marks the upload uncertain', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html><head><title>502 Bad Gateway</title></head></html>', { status: 502 })));
+    const response = await handler(new Request('https://hand.example/api/microblog/stream-media', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'video/mp4',
+        'X-Microblog-Token': 'token',
+        'X-Microblog-Media-Endpoint': encodeURIComponent('https://micro.blog/micropub/media'),
+        'X-Microblog-Destination': encodeURIComponent('https://example.micro.blog/'),
+        'X-File-Name': encodeURIComponent('video.mp4'),
+      },
+      body: new Uint8Array([1, 2, 3]),
+    }));
+    expect(response.status).toBe(502);
+    const payload = await response.json();
+    expect(payload).toMatchObject({ upstreamStatus: 502, stage: 'microblog-media', uncertain: true });
+    expect(payload.error).not.toContain('<html>');
+  });
+
+  it('reconciles an HLS playlist matching the original MP4 filename', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify([
+      { url: 'https://cdn.uploads.micro.mov/251858/2026/the-queen-of-the-suburbs2/playlist.m3u8' },
+    ]), { status: 200 })));
+    const response = await handler(new Request('https://hand.example/api/microblog/stream-media', {
+      method: 'POST',
+      headers: {
+        'X-BUM-Action': 'recent',
+        'X-Microblog-Token': 'token',
+        'X-Microblog-Media-Endpoint': encodeURIComponent('https://micro.blog/micropub/media'),
+        'X-Microblog-Destination': encodeURIComponent('https://example.micro.blog/'),
+        'X-File-Name': encodeURIComponent('The Queen of the suburbs~2.mp4'),
+      },
+    }));
+    expect(response.status).toBe(200);
+    expect((await response.json()).urls).toEqual(['https://cdn.uploads.micro.mov/251858/2026/the-queen-of-the-suburbs2/playlist.m3u8']);
+  });
+
   it.each([
     ['audio/mpeg', 'song.mp3', 'https://example.micro.blog/uploads/song.mp3'],
     ['video/mp4', 'clip.mp4', 'https://example.micro.blog/uploads/clip.mp4'],
+    ['image/gif', 'animated.gif', 'https://example.micro.blog/uploads/animated.gif'],
     ['application/pdf', 'annual-report.pdf', 'https://example.micro.blog/uploads/annual-report.pdf'],
   ])('streams %s uploads to the Micro.blog media endpoint', async (contentType, filename, location) => {
     const fetchMock = vi.fn().mockResolvedValue(new Response('', {
@@ -65,7 +104,7 @@ describe('Micro.blog streamed media edge proxy', () => {
     }));
 
     expect(response.status).toBe(400);
-    await expect(response.json()).resolves.toEqual({ error: 'An MP3, M4A, MP4 or PDF file is required.' });
+    await expect(response.json()).resolves.toEqual({ error: 'An MP3, M4A, MP4, GIF or PDF file is required.' });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

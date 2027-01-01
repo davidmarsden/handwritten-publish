@@ -43,8 +43,10 @@ export function transcriptionFromRemarkableEmail(email: ReceivedEmailContent): s
   if (typeof email.html === 'string' && email.html.trim()) {
     const bodyMatch = email.html.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
     if (bodyMatch) {
-      const paragraphs = [...bodyMatch[1].matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gi)]
-        .map(match => textFromHtmlFragment(match[1]))
+      // reMarkable's transcription can style lines as headings (e.g. "Status: published"
+      // came through as <h2>), so read headings as well as paragraphs, in document order.
+      const paragraphs = [...bodyMatch[1].matchAll(/<(p|h[1-6])\b[^>]*>([\s\S]*?)<\/\1>/gi)]
+        .map(match => textFromHtmlFragment(match[2]))
         .filter(Boolean);
       if (paragraphs.length) return paragraphs.join('\n\n');
 

@@ -28,7 +28,7 @@ Fork this repository on GitHub if you want your own copy that can receive future
 ```bash
 git clone https://github.com/davidmarsden/handwritten-publish.git
 cd handwritten-publish
-npm install
+npm ci
 npm test
 npm run build
 ```

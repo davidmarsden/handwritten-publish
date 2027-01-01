@@ -47,6 +47,21 @@ describe('reMarkable email cleanup', () => {
     expect(transcription).toBe('A useful bonus feature of handwritten-publish is that if I use the built-in transcription, it works.\n\nHow cool is that?!');
   });
 
+  it('keeps metadata lines that reMarkable transcribes as headings', () => {
+    const transcription = transcriptionFromRemarkableEmail({
+      text: 'Title:\n\n\nCATEGORIES:\n\n\nSTATUS: PUBLISHED\n\nTuning in to watch the match...',
+      html: '<!DOCTYPE html><html><body><p>Title: </p><h2 style=" font-weight:400;">Categories: </h2><h2 style=" font-weight:400;">Status: published </h2><p>Tuning in to watch the match...</p><p><br/></p></body></html><br><br>--<br>Sent from my reMarkable paper tablet',
+    });
+
+    expect(transcription).toBe('Title:\n\nCategories:\n\nStatus: published\n\nTuning in to watch the match...');
+    expect(parseRemarkablePostMetadata(transcription)).toEqual({
+      title: null,
+      requestedCategories: [],
+      status: 'published',
+      body: 'Tuning in to watch the match...',
+    });
+  });
+
   it('falls back to plain text and strips the reMarkable footer when no usable HTML body is present', () => {
     const text = `Plain transcription.\n\n--\nSent from my reMarkable paper tablet\nGet yours at www.remarkable.com\n\nPS: You cannot reply to this email`;
     expect(transcriptionFromRemarkableEmail({ text, html: null })).toBe('Plain transcription.');

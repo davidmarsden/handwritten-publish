@@ -128,14 +128,16 @@ See [`docs/architecture.md`](docs/architecture.md), [`docs/helping-hand.md`](doc
 
 ## Development
 
-Requires a current Node.js/npm environment.
+Requires a current Node.js/npm environment (CI uses Node.js 22).
 
 ```bash
-npm install
+npm ci
 npm test
 npm run build
 npm run dev
 ```
+
+Dependencies use exact versions and a committed `package-lock.json`. Use `npm ci` for a clean, reproducible installation. Dependabot checks npm packages and GitHub Actions weekly and opens reviewable update PRs; review the changes and wait for CI and the Netlify deploy preview before merging. Related React or Vite minor/patch updates may be grouped; major updates are reviewed individually. Avoid merging unrelated upgrades into an application change.
 
 Vite uses multiple entrypoints: the Helping Hand launcher is built from `index.html`, Publish Hand from `publish/index.html`, Dent Hand from `social/index.html` plus `social/my-posts/index.html`, and Drawing Hand from `drawing/index.html` plus its private judging/result surfaces. The static Writing Hand/BUM Hand/Markdown Hand/setup/roadmap surfaces live under `public/`. Shared browser publishing primitives live in `packages/publishing-core/`, with Netlify Functions and Edge Functions under `netlify/`.
 
