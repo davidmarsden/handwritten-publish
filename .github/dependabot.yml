@@ -24,6 +24,10 @@ updates:
         update-types:
           - minor
           - patch
+      # The FFmpeg wrapper, core and util are released together; update them as one.
+      ffmpeg:
+        patterns:
+          - "@ffmpeg/*"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

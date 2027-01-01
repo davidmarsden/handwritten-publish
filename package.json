@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "sync:publishing-core": "node scripts/sync-publishing-core.mjs",
     "predev": "npm run sync:publishing-core",
